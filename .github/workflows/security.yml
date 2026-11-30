@@ -16,6 +16,31 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  gosec:
+    name: gosec
+    runs-on: cx-public-ubuntu-x64
+    permissions:
+      contents: read # for actions/checkout to fetch code
+      security-events: write # for github/codeql-action/upload-sarif to upload SARIF results
+    env:
+      GO111MODULE: on
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Run Gosec Security Scanner
+        uses: securego/gosec@26e57d6b340778c2983cd61775bc7e8bb41d002a # v2.19.0
+        with:
+          args: "-no-fail -fmt sarif -out results.sarif -exclude-dir=.ci -exclude-dir=tests ./..."
+      # The SARIF upload fails when this workflow runs as a ruleset-required check on PRs,
+      # so results go to code scanning from master pushes and the nightly run only.
+      - name: Upload Gosec Results
+        if: github.event_name == 'push' || github.event_name == 'schedule'
+        uses: github/codeql-action/upload-sarif@4355270be187e1b672a7a1c7c7bae5afdc1ab94a #v3.24.10
+        with:
+          sarif_file: results.sarif
+
   trivy-file-system:
     name: Trivy fs scan
     runs-on: cx-public-ubuntu-x64
@@ -25,7 +50,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Run Trivy vulnerability scanner in repo mode
-        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 #v0.35.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 #v0.36.0
         with:
           scan-type: 'fs'
           ignore-unfixed: true
@@ -54,6 +79,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup Docker Buildx
+        id: buildx
         uses: step-security/setup-buildx-action@f931205d68723ad9589fd2a7e2ece238bf9de341 # v4.0.0
       - name: Build
         id: docker_build
@@ -115,6 +141,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup Docker Buildx
+        id: buildx
         uses: step-security/setup-buildx-action@f931205d68723ad9589fd2a7e2ece238bf9de341 # v4.0.0
       - name: Build
         id: docker_build
