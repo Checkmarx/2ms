@@ -59,6 +59,16 @@ jobs:
             echo "notes=Manual release with version override to ${VERSION_OVERRIDE}"
           } >> "$GITHUB_OUTPUT"
 
+      - name: Fail if the release tag already exists
+        env:
+          GIT_TAG: ${{ steps.version_override.outputs.git_tag }}
+        run: |
+          existing="$(git ls-remote --tags origin "refs/tags/${GIT_TAG}")"
+          if [[ -n "${existing}" ]]; then
+            echo "::error::Tag ${GIT_TAG} already exists, choose a new version"
+            exit 1
+          fi
+
   build:
     name: Build and Release
     runs-on: cx-public-ubuntu-x64
@@ -80,8 +90,8 @@ jobs:
           go-version-file: go.mod
           cache: false # no build cache in the release path, avoids cache poisoning
 
-      - name: Go Mod Tidy
-        run: go mod tidy
+      - name: Go Mod Verify
+        run: go mod verify
 
       - name: Compile for Linux amd64
         env:
@@ -153,16 +163,7 @@ jobs:
         env:
           DOCKERHUB_OIDC_CONNECTIONID: ${{ secrets.DOCKERHUB_OIDC_CONNECTIONID }}
 
-      - name: Creating Release
-        uses: step-security/action-gh-release@277bfa82abcfdb73e5bbb19e213fd76532ee2be5 # v3.0.0
-        with:
-          tag_name: ${{ needs.test.outputs.git_tag }}
-          name: ${{ needs.test.outputs.git_tag }}
-          body: ${{ needs.test.outputs.notes }}
-          target_commitish: ${{ steps.commit_and_push.outputs.latest_commit_hash }}
-          files: |
-            dist/*.zip
-
+      # Push the image before creating the GitHub release, so a failed push never leaves a half-published release
       - name: Build and push
         uses: step-security/docker-build-push-action@846549baaf047e867d038826129a64d81df0f704 # v7.1.0
         with:
@@ -172,3 +173,13 @@ jobs:
           tags: |
             checkmarx/2ms:latest
             checkmarx/2ms:${{ needs.test.outputs.version }}
+
+      - name: Creating Release
+        uses: step-security/action-gh-release@277bfa82abcfdb73e5bbb19e213fd76532ee2be5 # v3.0.0
+        with:
+          tag_name: ${{ needs.test.outputs.git_tag }}
+          name: ${{ needs.test.outputs.git_tag }}
+          body: ${{ needs.test.outputs.notes }}
+          target_commitish: ${{ github.sha }} # tag the exact commit that was built
+          files: |
+            dist/*.zip
