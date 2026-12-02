@@ -1,10 +1,10 @@
 module github.com/checkmarx/2ms/v5
 
-go 1.27.0
+go 1.27.2
 
 replace (
 	golang.org/x/oauth2 => golang.org/x/oauth2 v0.30.0
-	google.golang.org/grpc => google.golang.org/grpc v1.83.1
+	google.golang.org/grpc => google.golang.org/grpc v1.83.2
 )
 
 require (
