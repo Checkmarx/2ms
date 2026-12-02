@@ -1389,3 +1389,9 @@ ignore-result:
 - 1ab798f14ecce9ea8a9229803c33f06e0093306a # unit test from generic_credential_test.go (remove later)
 - 4154ccf54f5d43a54103495dcf0e228353dc02f4 # unit test from generic_credential_test.go (remove later)
 - 783d3aa8f0e14f6d1527879bbcb3ae6195134b33 # unit test from generic_credential_test.go (remove later)
+- 03452bc5ce300941ae6da925edaad07d5cbc0b32 # unit test from generic_credential_test.go
+- c384bc6bc7d7cefc3a1dd2a03200718fb2f444e9 # unit test from engine_test.go
+- 46b6595f774ae28679f7d3336718b9b82c1f27d3 # unit test from gitlab_pat_routable_test.go
+- 8055de9c3f3c7d2cc0b43a867cb47321159b9533 # unit test from gitlab_pat_routable_test.go
+- 04c49095f860514a5ea9a228e7b9f4eba3387f0c # unit test from gitlab_pat_test.go
+- ebd8e2a450f1850111fbea740c8f8dbc74a40771 # unit test from gitlab_pat_test.go
