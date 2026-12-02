@@ -3,7 +3,7 @@
 # and "Missing User Instruction" since 2ms container is stopped after scan
 
 # Builder image
-FROM checkmarx/go:1.27.4-r0-949d8d960bf5ce@sha256:949d8d960bf5ce70198fe2ddc9c00e6f09c2badcc799a8f6d46308eacda1ad63 AS builder
+FROM checkmarx/go:1.27.4-r0-78d24abca935c9@sha256:78d24abca935c94062083c11b140e2c61ac8c2f07468639f8757919c5309ccab AS builder
 
 WORKDIR /app
 
@@ -17,10 +17,12 @@ RUN go mod download
 # COPY the source code as the last step
 COPY . .
 
-RUN GOOS=linux GOARCH=amd64 go build -buildvcs=false -ldflags="-s -w" -a -o /app/2ms .
+# TARGETARCH is set by buildx per platform, so the arm64 image gets an arm64 binary
+ARG TARGETARCH
+RUN GOOS=linux GOARCH=${TARGETARCH} go build -buildvcs=false -ldflags="-s -w" -a -o /app/2ms .
 
 # Runtime image
-FROM checkmarx/git:2.56.1-r1-bf7f4c34ff4dd6@sha256:bf7f4c34ff4dd67bbd402dd5aaade8f5ace24ea2be6eb46c263e0ea982acf6e3
+FROM checkmarx/git:2.56.1-r3-e0f1cea1c46ed3@sha256:e0f1cea1c46ed3747fa1ac69ef651b99f7e9075f50a4f68e5548d3986bf8d7e8
 
 WORKDIR /app
 

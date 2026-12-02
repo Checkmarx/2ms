@@ -7,7 +7,6 @@ import (
 	"go/parser"
 	"go/printer"
 	"go/token"
-	"io/ioutil" //nolint:staticcheck
 	"log"
 	"os"
 	"path/filepath"
@@ -50,7 +49,7 @@ func main() { //nolint:gocyclo,funlen
 		log.Fatalf("creating output dir: %v", err)
 	}
 
-	files, err := ioutil.ReadDir(inputDir)
+	files, err := os.ReadDir(inputDir)
 	if err != nil {
 		log.Fatalf("reading input dir: %v", err)
 	}
@@ -170,7 +169,7 @@ func %s() *NewRule {
 `, currentFuncName, regexExpr, currentFuncName, baseRuleID, descLine,
 					RuleName, currentFuncName, conditionalLine(entropyLine), keywordsLine, conditionalLine(pathLine))
 
-				err = ioutil.WriteFile(outputPath, []byte(newContent), 0600)
+				err = os.WriteFile(outputPath, []byte(newContent), 0600)
 				if err != nil {
 					log.Fatalf("writing file %s: %v", outputPath, err)
 				}
@@ -231,7 +230,7 @@ func Test%s(t *testing.T) {
 
 				testOutputPath := strings.TrimSuffix(outputPath, ".go") + "_test.go"
 				// write an empty test file
-				err = ioutil.WriteFile(testOutputPath, []byte(newContentTest), 0600)
+				err = os.WriteFile(testOutputPath, []byte(newContentTest), 0600)
 				if err != nil {
 					log.Fatalf("writing file %s: %v", outputPath, err)
 				}
