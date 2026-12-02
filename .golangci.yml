@@ -92,6 +92,9 @@ linters:
     rules:
     - path: _test\.go
       linters: [ '*' ]
+    # Rule definitions and stopword lists are data; repeated literals there (keywords, stopwords) are not magic strings.
+    - path: ^engine/rules/ruledefine/
+      linters: [ goconst ]
     paths:
     - third_party$
     - builtin$
