@@ -3,7 +3,7 @@
 # and "Missing User Instruction" since 2ms container is stopped after scan
 
 # Builder image
-FROM checkmarx/go:1.27.4-r0-4939643c02b060@sha256:4939643c02b06061685b5e08a1139a80567ed7537dea23012c529577dd6e9575 AS builder
+FROM checkmarx/go:1.27.4-r0-78d24abca935c9@sha256:78d24abca935c94062083c11b140e2c61ac8c2f07468639f8757919c5309ccab AS builder
 
 WORKDIR /app
 
@@ -22,7 +22,7 @@ ARG TARGETARCH
 RUN GOOS=linux GOARCH=${TARGETARCH} go build -buildvcs=false -ldflags="-s -w" -a -o /app/2ms .
 
 # Runtime image
-FROM checkmarx/git:2.56.1-r3-fe495b523b8ede@sha256:fe495b523b8ede43493e00a7ec59d7552f7e3de0c32bf14d82ae0e81a82445fa
+FROM checkmarx/git:2.56.1-r3-e0f1cea1c46ed3@sha256:e0f1cea1c46ed3747fa1ac69ef651b99f7e9075f50a4f68e5548d3986bf8d7e8
 
 WORKDIR /app
 
