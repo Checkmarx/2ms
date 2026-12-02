@@ -1,3 +1,5 @@
+# kics-scan disable=baee238e-1921-4801-9c3f-79ae1d7b2cbc
+# Token at line 97 is fetched from Github secrets, not a hardcoded secret
 name: PR Validation
 
 on:

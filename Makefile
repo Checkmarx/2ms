@@ -10,16 +10,36 @@ RESET := $(shell printf "\033[0m")
 
 COVERAGE_REQUIRED := 55
 MOCKGEN_VERSION := 0.5.2
-LINTER_VERSION ?= latest
+LINTER_VERSION ?= 2.15.0
+# install.sh is pinned to the commit the v$(LINTER_VERSION) tag points to, and checked against a known hash
+# before it runs, so a moved tag or a changed script upstream cannot alter what gets executed.
+# When bumping LINTER_VERSION, update both values below from the new release tag.
+LINTER_INSTALLER_COMMIT := 25c5369a93aacb8cccea0d46e1569ca4a194564d
+LINTER_INSTALLER_SHA256 := 1022ddb4d87ed252350ed03fc9677e250a4ae95cc6bcd4658c2a20a8a23d390f
+LINTER_INSTALLER_URL := https://raw.githubusercontent.com/golangci/golangci-lint/$(LINTER_INSTALLER_COMMIT)/install.sh
 
 .PHONY: lint
 lint: check-linter-version
 	go fmt ./...
 	golangci-lint run -c ./.golangci.yml
 
+.PHONY: get-linter
 get-linter:
-	command -v golangci-lint || curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/master/install.sh \
-    		| sh -s -- -b $(shell go env GOPATH)/bin $(LINTER_VERSION)
+	@if command -v golangci-lint >/dev/null 2>&1 && \
+		golangci-lint --version | grep -qE 'version $(subst .,\.,$(LINTER_VERSION))( |$$)'; then \
+		echo "$(GREEN)[OK]$(RESET) golangci-lint $(LINTER_VERSION) is already installed"; \
+		exit 0; \
+	fi; \
+	set -eu; \
+	installer=$$(mktemp); \
+	trap 'rm -f "$$installer"' EXIT; \
+	curl --proto '=https' --tlsv1.2 -sSfL -o "$$installer" "$(LINTER_INSTALLER_URL)"; \
+	if command -v sha256sum >/dev/null 2>&1; then \
+		echo "$(LINTER_INSTALLER_SHA256)  $$installer" | sha256sum -c -; \
+	else \
+		echo "$(LINTER_INSTALLER_SHA256)  $$installer" | shasum -a 256 -c -; \
+	fi; \
+	sh "$$installer" -b "$$(go env GOPATH)/bin" "v$(LINTER_VERSION)"
 
 modtidy:
 	go mod tidy
