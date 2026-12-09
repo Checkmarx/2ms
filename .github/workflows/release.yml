@@ -162,6 +162,7 @@ jobs:
           username: ${{ vars.DOCKERHUB_USERNAME }}
         env:
           DOCKERHUB_OIDC_CONNECTIONID: ${{ secrets.DOCKERHUB_OIDC_CONNECTIONID }}
+          DOCKERHUB_OIDC_EXPIREIN: '1800' # default 300s expires during the ~10 min multi-arch build
 
       # Push the image before creating the GitHub release, so a failed push never leaves a half-published release
       - name: Build and push
